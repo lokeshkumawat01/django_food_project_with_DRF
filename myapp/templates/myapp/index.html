@@ -1,0 +1,33 @@
+{% extends 'myapp/base.html' %}
+{% load custom_filters %}
+{% block body %}
+    <div>
+        {% for item in page_obj %}
+        <div class="flex m-10 space-x-10 w-1/2 mx-auto">
+            <div>
+                <img class="w-64 rounded-lg " src="{{item.item_image}}" alt="{{item.item_name}}">
+            </div>
+            <div class="mx-16">
+                <div class="font-bold text-[32px] leading-[36px] w-[50%]">{{item.item_name|upper}}</div>
+                <div>{{item.item_description|lower|truncatechars:20}}</div>
+                <div class=" ">Posted by-  {{item.user_name}}</div>
+                <div>Added {{item.created_at|timesince}} ago</div>
+                <div class="text-green-900 font-bold">{{item.item_price|floatformat:2|currency}}</div>
+                <!-- <div>Discounted Price: {{item.item_price | discount:10}}</div> -->
+            </div>
+            <div>
+                <a class="bg-red-900 p-2 text-white rounded-lg hover:bg-[#F2D129] hover:text-green-800 font-bold transition duration-300" href="{% url 'myapp:details' item.id %}">View Details</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="flex items-center justify-center space-x-4 py-4">
+        {% if page_obj.has_previous %}
+        <a href="?page={{page_obj.previous_page_number}}" class="px-4 py-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 transition">Previous</a>
+        {% endif %}
+        <span>Page {{page_obj.number}} of {{page_obj.paginator.num_pages}}</span>
+        {% if page_obj.has_next %}
+        <a href="?page={{page_obj.next_page_number}}" class="px-4 py-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 transition">Next</a>
+        {% endif %}
+    </div>
+{% endblock %}

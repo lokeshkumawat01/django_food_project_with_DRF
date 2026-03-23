@@ -1,0 +1,24 @@
+{% extends 'myapp/base.html' %}
+{% block body %}
+    <div class="m-10 flex">
+        <div>
+            <img class="w-128 rounded-lg" src="{{item.item_image}}" alt="">
+        </div>
+        <div class="mx-16 space-y-4">
+            <div class="font-bold text-4xl">{{item.item_name}}</div>
+            <div class="text-green-700 font-bold text-2xl">₹{{item.item_price}}</div>
+            <div>{{item.item_description}}</div>
+            <div>
+                {% if item.user_name == request.user %}
+                    <a class="bg-yellow-500 px-4 py-2 font-bold text-white rounded-lg hover:bg-red-500 transition duration-300" href="{% url 'myapp:update_item' item.id %}">Edit</a>
+                    <a class="bg-red-500 px-4 py-2 font-bold text-white rounded-lg hover:bg-yellow-500 transition duration-300" href="{% url 'myapp:delete_item' item.id %}">Delete</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+    <!-- <h1>This is the details page for item with id {{item}}</h1>
+    <h2>{{item.item_name}}</h2>
+    <p>Price: ${{item.item_price}}</p>
+    <p>Description: {{item.item_description}}</p> -->
