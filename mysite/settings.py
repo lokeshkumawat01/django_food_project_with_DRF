@@ -33,7 +33,9 @@ ALLOWED_HOSTS = []
 
 INSTALLED_APPS = [
     'rest_framework',
+    'django_filters',
     'rest_framework.authtoken',
+    'drf_spectacular',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -177,8 +179,24 @@ LOGGING = {
 
 REST_FRAMEWORK = {
 
-    "DEFAULT_PAGINATION_CLASSES":"rest_framework.pagination.PageNumberPagimation",
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+
+    "DEFAULT_THROTTLE_CLASSES":[
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+    ],
+
+    "DEFAULT_THROTTLE_RATE":{
+        "anon":"10/minute",
+        "user":"10000/day",
+    },
+
+    "DEFAULT_PAGINATION_CLASSES":"rest_framework.pagination.LimitOffsetPagination",
     "PAGE_SIZE":5,
+
+    "DEFAULT_FILTER_BACKENDS":[
+        "django_filters.rest_framework.DjangoFilterBackend",
+    ],
 
     "DEFAULT_AUTHENTICATION_CLASSES":[
         "rest_framework_simplejwt.authentication.JWTAuthentication",

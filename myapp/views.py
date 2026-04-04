@@ -1,6 +1,6 @@
 from urllib import request
 from django.shortcuts import render, redirect
-from .models import Item
+from .models import Item, Order
 from .form import ItemForm
 from django.contrib.auth.decorators import login_required
 from django.views.generic.list import ListView
@@ -13,7 +13,7 @@ from django.views.decorators.vary import vary_on_headers
 import logging
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from .serializers import ItemSerializer
+from .serializers import ItemSerializer, OrderSerializer
 from rest_framework.response import Response
 from rest_framework.decorators import api_view
 from rest_framework import status
@@ -24,6 +24,10 @@ from rest_framework.permissions import IsAuthenticatedOrReadOnly, IsAuthenticate
 from rest_framework.authentication import TokenAuthentication
 from rest_framework_simplejwt.authentication import JWTAuthentication
 from .permissions import IsOwnerOrReadOnly
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework.filters import OrderingFilter, SearchFilter
+from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
+
 
 #importing for API
 from django.http import JsonResponse
@@ -31,14 +35,23 @@ from django.http import JsonResponse
 
 logger = logging.getLogger(__name__)
 
+class OrderViewSet(viewsets.ModelViewSet):
+    queryset = Order.objects.all()
+    serializer_class = OrderSerializer
+
 class ItemViewSet(viewsets.ModelViewSet):
     queryset = Item.objects.all()
     serializer_class = ItemSerializer
     authentication_classes = [JWTAuthentication]
     permission_classes = [IsOwnerOrReadOnly]
+    filter_backends = [DjangoFilterBackend, OrderingFilter, SearchFilter]
+    # filterset_fields = ["item_name", "item_price"]
+    # ordering_fields = ["item_name", "item_price"]
+    search_fields = ['item_name', 'item_description']
+    throttle_classes=[AnonRateThrottle, UserRateThrottle]
 
-    def perform_create(self, serializer):
-        serializer.save(user_name=self.request.user)
+    # def perform_create(self, serializer):
+    #     serializer.save(user_name=self.request.user)
 
 # class ItemViewSet(viewsets.ModelViewSet):
 #     queryset = Item.objects.all()
